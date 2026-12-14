@@ -1,26 +1,200 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: dark;
+
+  /* Canvas + surfaces */
+  --background: #08090c;
+  --surface: #0d0f14; /* elevated panels / cards */
+  --surface-2: #14171e; /* inputs / higher elevation */
+  --foreground: #f3f4f7;
+  --muted: #9aa0ad; /* secondary text */
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+
+  /* Brand */
+  --accent: #7c6cff; /* electric violet */
+  --accent-foreground: #ffffff;
+  --accent-soft: rgba(124, 108, 255, 0.14);
+  --hype: #ff4d6d; /* urgency / sold-out */
+  --hype-foreground: #ffffff;
+
+  /* Ticket tiers (jewel tones tuned for dark) */
+  --tier-vip: #f3b23c;
+  --tier-vip-foreground: #241803;
+  --tier-frontrow: #b08bff;
+  --tier-frontrow-foreground: #190c33;
+  --tier-ga: #34d8a0;
+  --tier-ga-foreground: #042219;
 }
 
 @theme inline {
   --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
   --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent-soft: var(--accent-soft);
+  --color-hype: var(--hype);
+  --color-hype-foreground: var(--hype-foreground);
+
+  --color-tier-vip: var(--tier-vip);
+  --color-tier-vip-foreground: var(--tier-vip-foreground);
+  --color-tier-frontrow: var(--tier-frontrow);
+  --color-tier-frontrow-foreground: var(--tier-frontrow-foreground);
+  --color-tier-ga: var(--tier-ga);
+  --color-tier-ga-foreground: var(--tier-ga-foreground);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background: var(--background);
 }
 
 body {
-  background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  min-height: 100vh;
+  /* A single faint accent aurora up top — the only ambient color on the canvas. */
+  background:
+    radial-gradient(60rem 32rem at 50% -14rem, rgba(124, 108, 255, 0.16), transparent 70%),
+    radial-gradient(40rem 24rem at 100% -8rem, rgba(255, 77, 109, 0.06), transparent 70%),
+    var(--background);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
+/* Slim, unobtrusive scrollbar that matches the canvas. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
+}
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+*::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.24);
+  background-clip: content-box;
+}
+
+/* ---- Reusable surface / glow helpers ---- */
+
+.glow-accent {
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent),
+    0 18px 50px -18px color-mix(in srgb, var(--accent) 70%, transparent);
+}
+.glow-vip {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--tier-vip) 45%, transparent);
+}
+.glow-frontrow {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--tier-frontrow) 45%, transparent);
+}
+.glow-ga {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--tier-ga) 45%, transparent);
+}
+.glow-hype {
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--hype) 55%, transparent),
+    0 0 22px -4px color-mix(in srgb, var(--hype) 75%, transparent);
+}
+
+/* Near-white headline with a subtle fade — gives big type depth on dark. */
+.text-display {
+  background: linear-gradient(180deg, #ffffff 0%, #c9ccd6 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* ---- Keyframes / motion (restrained) ---- */
+
+@keyframes pulse-ring {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+.animate-pulse-ring {
+  animation: pulse-ring 1.8s ease-in-out infinite;
+}
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-up {
+  animation: fade-up 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.animate-marquee {
+  animation: marquee 32s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-pulse-ring,
+  .animate-fade-up,
+  .animate-marquee {
+    animation: none;
+  }
+}
+
+/* ---- Ticket skeuomorphism (used only on the confirmation stub) ---- */
+
+.ticket-perforation {
+  position: relative;
+  border-top: 1.5px dashed var(--border-strong);
+}
+.ticket-perforation::before,
+.ticket-perforation::after {
+  content: "";
+  position: absolute;
+  top: -11px;
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: var(--background);
+}
+.ticket-perforation::before { left: -11px; }
+.ticket-perforation::after { right: -11px; }
+
+/* Light vertical bars for a barcode, rendered on a dark panel. */
+.barcode-pattern {
+  background-image: repeating-linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--foreground) 85%, transparent) 0px,
+    color-mix(in srgb, var(--foreground) 85%, transparent) 2px,
+    transparent 2px,
+    transparent 4px,
+    color-mix(in srgb, var(--foreground) 85%, transparent) 4px,
+    color-mix(in srgb, var(--foreground) 85%, transparent) 5px,
+    transparent 5px,
+    transparent 9px
+  );
+}
+
+/* Fine film grain for gradient posters so they don't band. */
+.grain-overlay {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.12) 0.5px, transparent 0.5px);
+  background-size: 4px 4px;
 }
